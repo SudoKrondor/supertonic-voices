@@ -27,7 +27,9 @@ recordings + text  ──prepare_clips.py──▶     data/kokoro/<VOICE>/     
    - It tunes the timbre vector on speaker similarity (ECAPA), pitch and long-term spectrum together.
    - It fits the pacing vector to the clip lengths.
    - Pitch movement is kept at least as lively as the starting preset's.
-3. **Packing** puts the 10 upstream presets at ids 0-9 and your voices after them.
+3. **Packing** puts the 10 upstream presets at ids 0-9 and your voices after them. Each of your voices
+   gets the average pacing of its gender's presets. The fitted pacing copies the source speaker's rate,
+   and for the Kokoro cast that made the voices too quick and eager.
 
 You don't need to run `step1` to `step4c`. They are the go/no-go experiments that showed the method
 works: ONNX baseline, PyTorch parity, gradient checks, and recovering a known preset from its audio.
@@ -121,6 +123,10 @@ good fits low and missed bad ones (wrong gender, mangled pronunciation).
 `out/my_voice.bin` has the 10 presets at sids 0-9 and your voices from sid 10, in the order you named
 them. Pass `--no-presets` to start your voices at sid 0. Besides voice names, you can pass any voice
 JSON in Supertonic's format, such as `model/voice_styles/F1.json`.
+
+Pacing (`style_dp`) only sets how long each sentence takes. By default each voice gets the mean pacing of
+the presets of its gender (F1-F5 or M1-M5), read from its clips' `gender.txt` or the Kokoro cast. Pass
+`--pacing fitted` to keep the pacing the fit learned from your recordings instead.
 
 To use the file, replace `voice.bin` in a sherpa-onnx Supertonic 3 model folder with it, and choose the
 voice by its speaker id (`sid`).
